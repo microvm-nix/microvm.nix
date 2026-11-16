@@ -2,6 +2,10 @@
 
 ## Unreleased: `main` branch
 
+* Runner scripts now forward command-line arguments to the hypervisor,
+  allowing extra VMM options for a single invocation with
+  `nix run .#my-microvm -- <args>`.
+
 * Declarative MicroVMs root their `booted` runner under
   `/nix/var/nix/gcroots/microvm/booted-<name>`, as `microvm create`
   already does for imperative ones, so garbage collection can no longer
