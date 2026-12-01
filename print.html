@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-cb117580.js";
+            window.path_to_searchindex_js = "searchindex-7c241157.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9fefae61.js"></script>
@@ -860,12 +860,35 @@ package</p>
 <ul>
 <li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
 </ul>
+<h2 id="microvmcrosvmdevicetreeoverlays"><a class="header" href="#microvmcrosvmdevicetreeoverlays">microvm.crosvm.deviceTreeOverlays</a></h2>
+<p>Device-tree overlay filenames passed to Crosvm.</p>
+<p><em>Type:</em>
+list of string</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">[ ]
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
+</ul>
 <h2 id="microvmcrosvmextraargs"><a class="header" href="#microvmcrosvmextraargs">microvm.crosvm.extraArgs</a></h2>
 <p>Extra arguments to pass to crosvm.</p>
 <p><em>Type:</em>
 list of string</p>
 <p><em>Default:</em></p>
 <pre><code class="language-nix">[ ]
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
+</ul>
+<h2 id="microvmcrosvmmemorybase"><a class="header" href="#microvmcrosvmmemorybase">microvm.crosvm.memoryBase</a></h2>
+<p>Base guest physical address of Crosvm RAM.
+Requires a Crosvm build with the Ghaf <code>--mem base</code> extension.</p>
+<p><em>Type:</em>
+null or (unsigned integer, meaning &gt;=0)</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">null
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
@@ -878,6 +901,34 @@ null or string</p>
 <p><em>Default:</em></p>
 <pre><code class="language-nix">null
 </code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
+</ul>
+<h2 id="microvmcrosvmplatformmmio"><a class="header" href="#microvmcrosvmplatformmmio">microvm.crosvm.platformMmio</a></h2>
+<p>Explicit Crosvm platform MMIO aperture.
+Requires a Crosvm build with the Ghaf <code>--platform-mmio</code> extension.</p>
+<p><em>Type:</em>
+null or (submodule)</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">null
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
+</ul>
+<h2 id="microvmcrosvmplatformmmiobase"><a class="header" href="#microvmcrosvmplatformmmiobase">microvm.crosvm.platformMmio.base</a></h2>
+<p>Base guest physical address of the Crosvm platform MMIO aperture.</p>
+<p><em>Type:</em>
+unsigned integer, meaning &gt;=0</p>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
+</ul>
+<h2 id="microvmcrosvmplatformmmiosize"><a class="header" href="#microvmcrosvmplatformmmiosize">microvm.crosvm.platformMmio.size</a></h2>
+<p>Size in bytes of the Crosvm platform MMIO aperture.</p>
+<p><em>Type:</em>
+positive integer, meaning &gt;0</p>
 <p><em>Declared by:</em></p>
 <ul>
 <li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
@@ -963,7 +1014,7 @@ null or package</p>
 <li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/ssh-deploy.nix">microvm.nix/nixos-modules/microvm/ssh-deploy.nix</a></li>
 </ul>
 <h2 id="microvmdevices"><a class="header" href="#microvmdevices">microvm.devices</a></h2>
-<p>PCI/USB devices that are passed from the host to the MicroVM</p>
+<p>PCI/platform/USB devices that are passed from the host to the MicroVM</p>
 <p><em>Type:</em>
 list of (submodule)</p>
 <p><em>Default:</em></p>
@@ -989,9 +1040,66 @@ list of (submodule)</p>
 <li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
 </ul>
 <h2 id="microvmdevicesbus"><a class="header" href="#microvmdevicesbus">microvm.devices.*.bus</a></h2>
-<p>Device is either on the <code>pci</code> or the <code>usb</code> bus</p>
+<p>Bus that identifies the host device.</p>
 <p><em>Type:</em>
-one of “pci”, “usb”</p>
+one of “pci”, “platform”, “usb”</p>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
+</ul>
+<h2 id="microvmdevicescrosvmdtsymbol"><a class="header" href="#microvmdevicescrosvmdtsymbol">microvm.devices.*.crosvm.dtSymbol</a></h2>
+<p>Device-tree symbol assigned to this device.</p>
+<p><em>Type:</em>
+null or string</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">null
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
+</ul>
+<h2 id="microvmdevicescrosvmguestaddress"><a class="header" href="#microvmdevicescrosvmguestaddress">microvm.devices.*.crosvm.guestAddress</a></h2>
+<p>PCI address assigned to this device in the guest.</p>
+<p><em>Type:</em>
+null or string</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">null
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
+</ul>
+<h2 id="microvmdevicescrosvmiommu"><a class="header" href="#microvmdevicescrosvmiommu">microvm.devices.*.crosvm.iommu</a></h2>
+<p>Crosvm IOMMU mode for this device.</p>
+<p><em>Type:</em>
+one of “off”, “viommu”, “coiommu”</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">if config.bus == "platform" then "off" else "viommu"
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
+</ul>
+<h2 id="microvmdevicescrosvmmapearly"><a class="header" href="#microvmdevicescrosvmmapearly">microvm.devices.*.crosvm.mapEarly</a></h2>
+<p>Map this Crosvm platform device before guest execution starts.
+Requires a Crosvm build with the Ghaf <code>map-early</code> extension.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
+</ul>
+<h2 id="microvmdevicescrosvmmmiobase"><a class="header" href="#microvmdevicescrosvmmmiobase">microvm.devices.*.crosvm.mmioBase</a></h2>
+<p>Exact guest physical address for a single-region Crosvm platform device.
+Requires a Crosvm build with the Ghaf <code>mmio-base</code> extension.</p>
+<p><em>Type:</em>
+null or (unsigned integer, meaning &gt;=0)</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">null
+</code></pre>
 <p><em>Declared by:</em></p>
 <ul>
 <li><a href="https://github.com/microvm-nix/microvm.nix/tree/main/nixos-modules/microvm/options.nix">microvm.nix/nixos-modules/microvm/options.nix</a></li>
