@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-df28a51e.js";
+            window.path_to_searchindex_js = "searchindex-cb117580.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9fefae61.js"></script>
@@ -194,6 +194,10 @@ of your <code>flake.nix</code>:</p>
 <pre><code class="language-nix">packages.x86_64-linux.my-microvm = self.nixosConfigurations.my-microvm.config.microvm.declaredRunner;
 </code></pre>
 <p>You can then run the MicroVM with a simple <code>nix run .#my-microvm</code></p>
+<h2 id="pass-extra-hypervisor-arguments"><a class="header" href="#pass-extra-hypervisor-arguments">Pass extra hypervisor arguments</a></h2>
+<p>Use <code>nix run .#my-microvm -- &lt;args&gt;</code> to pass extra arguments to the
+hypervisor for a single run. The runner appends them after the configured
+hypervisor arguments and any arguments from <code>microvm.extraArgsScript</code>.</p>
 
                     </main>
 
