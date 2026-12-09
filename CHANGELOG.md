@@ -61,6 +61,8 @@
   backends, so virtiofsd could not see hot-plugged memory and eventually
   exited with "no memory region for this address range". The virtio-mem
   backend is now a shared memfd when shares are in use, like base RAM.
+* cloud-hypervisor: `microvm.vsock.warnOnMissingCid = false` silences
+  the warning about systemd-notify for a guest without vsock.
 
 ## 0.5.0 (2024-04-06)
 
