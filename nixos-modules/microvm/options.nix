@@ -591,6 +591,16 @@ in
       '';
     };
 
+    vsock.warnOnMissingCid = mkOption {
+      type = types.bool;
+      default = true;
+      description = ''
+        Warn that cloud-hypervisor cannot pass systemd-notify
+        without a vsock CID. Set to `false` for a guest that has
+        no vsock on purpose.
+      '';
+    };
+
     registerWithMachined = mkOption {
       type = types.bool;
       default = false;
