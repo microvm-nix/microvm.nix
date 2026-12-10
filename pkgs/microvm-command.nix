@@ -168,13 +168,25 @@ writeShellScriptBin "microvm" ''
       ;;
 
     list)
+      system_of() {
+        if [ -L "$1/share/microvm/system" ]; then
+          readlink "$1/share/microvm/system"
+        fi
+      }
+
       for DIR in "$STATE_DIR"/* ; do
         NAME=$(basename "$DIR")
         if [ -d "$DIR" ] && [ -L "$DIR/current" ] ; then
-          CURRENT_SYSTEM=$(readlink "$DIR/current/share/microvm/system")
+          CURRENT_SYSTEM=$(system_of "$DIR/current")
           CURRENT=''${CURRENT_SYSTEM#*-}
+          BOOTED_SYSTEM=$(system_of "$DIR/booted")
+          BOOTED=''${BOOTED_SYSTEM#*-}
+          BOOTED=''${BOOTED:-unknown}
 
-          if [ -e "$DIR/toplevel" ]; then
+          if [ -z "$CURRENT_SYSTEM" ]; then
+            # Runner was built with microvm.systemSymlink = false (default with storeOnDisk)
+            NEW_SYSTEM=""
+          elif [ -e "$DIR/toplevel" ]; then
             # Should always equal current system
             NEW_SYSTEM=$(readlink "$DIR/toplevel")
           else
@@ -191,11 +203,16 @@ writeShellScriptBin "microvm" ''
             echo -n -e "${colors.boldRed}"
           fi
           echo -n -e "''${NAME}${colors.normal}: "
-          if [ "$CURRENT_SYSTEM" != "$NEW_SYSTEM" ] ; then
+
+          if [ -z "$CURRENT_SYSTEM" ]; then
+            echo -n -e "${colored "boldYellow" "unknown"}"
+            if [ -L "$DIR/booted" ] && [ "$(readlink -f "$DIR/current")" != "$(readlink -f "$DIR/booted")" ]; then
+              echo -n -e ", ${colored "red" "stale"}(${colored "green" "$BOOTED"}), reboot: ${colored "boldCyan" "systemctl restart microvm@$NAME.service"}"
+            fi
+            echo -e ", set ${colored "boldCyan" "microvm.systemSymlink = true"} to compare versions"
+          elif [ "$CURRENT_SYSTEM" != "$NEW_SYSTEM" ] ; then
             echo -e "${colored "red" "outdated"}(${colored "red" "$CURRENT"}), rebuild(${colored "green" "$NEW"}) and reboot: ${colored "boldCyan" "microvm -Ru $NAME"}"
           elif [ -L "$DIR/booted" ]; then
-            BOOTED_SYSTEM=$(readlink "$DIR/booted/share/microvm/system")
-            BOOTED=''${BOOTED_SYSTEM#*-}
             if [ "$NEW_SYSTEM" = "$BOOTED_SYSTEM" ]; then
               echo -e "${colored "green" "current"}(${colored "green" "$BOOTED"})"
             else
