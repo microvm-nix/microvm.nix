@@ -22,7 +22,7 @@ in
   createVolumesScript = volumes:
     lib.optionalString (volumes != [ ]) (
       lib.optionalString (lib.any (v: v.autoCreate) volumes) ''
-        PATH=$PATH:${lib.makeBinPath ([ pkgs.coreutils ] ++ (collectFsUtils volumes))}
+        PATH=$PATH:${lib.makeBinPath ([ pkgs.coreutils pkgs.e2fsprogs ] ++ (collectFsUtils volumes))}
       ''
       + lib.concatMapStringsSep "\n" (
         { image
