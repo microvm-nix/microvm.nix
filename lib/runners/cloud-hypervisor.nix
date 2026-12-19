@@ -159,6 +159,14 @@ let
       lib.concatStringsSep "," ([ "boot=${toString vcpu}" ] ++ userCpusOpts);
 
   cloudhypervisorPkg = microvmConfig.cloud-hypervisor.package;
+
+  # The notify bridge's target: forwards the guest's READY=1 and nothing else.
+  # systemd-notify waits until the service manager has read the message, so
+  # the sender is still alive when the manager looks up its unit by cgroup.
+  notifyReady = pkgs.writeShellScript "microvm-notify-ready" ''
+    ${pkgs.gnugrep}/bin/grep -qx READY=1 || exit 0
+    exec ${pkgs.systemd}/bin/systemd-notify --ready
+  '';
 in {
   inherit tapMultiQueue supportsNotifySocket;
 
@@ -176,21 +184,27 @@ in {
 
     # Start socat to forward systemd notify socket over vsock
     if [ -n "''${NOTIFY_SOCKET:-}" ]; then
-      # Both timeouts must be short: since systemd v256, every sd_notify()
-      # over an AF_VSOCK stream socket blocks in recv() until the peer
-      # closes, and guest PID1 sends STATUS= notifications every 333ms while
-      # boot jobs are running - each one stalls PID1's whole event loop
-      # until the guest sees EOF, serializing boot.
+      # Since systemd v256, every sd_notify() over an AF_VSOCK stream socket
+      # blocks in recv() until the peer closes, and guest PID1 sends STATUS=
+      # notifications every 333ms while boot jobs are running - each one
+      # stalls PID1's whole event loop until the guest sees EOF, so each
+      # connection must end as soon as its message is handled.
       #
-      # -t0: with cloud-hypervisor >= 53.0 the guest's half-close is
-      #   propagated, so socat sees EOF and must terminate the connection
-      #   immediately instead of waiting its default 0.5s drain timeout
-      #   (there is no reverse traffic to drain - the other side is a
-      #   datagram socket).
+      # Each message goes to notifyReady. A socat child that sends straight to
+      # $NOTIFY_SOCKET and exits is often gone before the manager reads the
+      # message, which it then drops ("Cannot find unit for notify message"):
+      # a lost READY=1. Only READY=1 is forwarded, because the guest's
+      # RELOADING=1 (at switch-root and on every daemon-reload) would put this
+      # unit into a reload state, in which a stop skips ExecStop.
+      #
+      # -t5: with cloud-hypervisor >= 53.0 the guest's half-close is
+      #   propagated. A message without READY=1 then ends as soon as
+      #   notifyReady sees EOF; READY=1 gets up to 5s for the manager to read
+      #   it, since socat kills its EXEC child when the connection ends.
       # -T0.2: with cloud-hypervisor <= 52.0 the half-close is never
       #   propagated, so only this inactivity timeout closes the connection
       #   and delivers the EOF.
-      ${pkgs.socat}/bin/socat -t0 -T0.2 UNIX-LISTEN:${vsockPath}_8888,fork UNIX-SENDTO:$NOTIFY_SOCKET &
+      ${pkgs.socat}/bin/socat -t5 -T0.2 UNIX-LISTEN:${vsockPath}_8888,fork EXEC:${notifyReady} &
     fi
   '' + lib.optionalString graphics.enable ''
     rm -f ${graphics.socket}
