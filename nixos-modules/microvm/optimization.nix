@@ -26,12 +26,6 @@ lib.mkIf (cfg.guest.enable && cfg.optimize.enable) {
     swraid.enable = lib.mkDefault false;
   };
 
-  nixpkgs.overlays = [
-    (final: prev: {
-      stratovirt = prev.stratovirt.override { gtk3 = null; };
-    })
-  ];
-
   # networkd is used due to some strange startup time issues with nixos's
   # homegrown dhcp implementation
   networking.useNetworkd = lib.mkDefault true;

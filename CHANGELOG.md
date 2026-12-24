@@ -2,6 +2,14 @@
 
 ## Unreleased: `main` branch
 
+* The `microvm.optimize` module no longer adds a nixpkgs overlay that
+  strips gtk3 from stratovirt. With an overlay present, NixOS
+  re-instantiates nixpkgs for each MicroVM instead of reusing the
+  host's `pkgs`, which cost evaluation time and memory for every
+  hypervisor. The override now happens in the default of
+  `microvm.stratovirt.package`, so `pkgs.stratovirt` in the guest is
+  the regular package again.
+
 * Runner scripts now forward command-line arguments to the hypervisor,
   allowing extra VMM options for a single invocation with
   `nix run .#my-microvm -- <args>`.
