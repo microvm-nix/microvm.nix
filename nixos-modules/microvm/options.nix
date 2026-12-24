@@ -1012,8 +1012,18 @@ in
     stratovirt.package = mkOption {
       description = "The stratovirt package to use.";
       type = types.package;
-      default = cfg.vmHostPackages.stratovirt;
-      defaultText = lib.literalExpression "config.microvm.vmHostPackages.stratovirt";
+      default = if cfg.guest.enable && cfg.optimize.enable then
+        # Keep gtk3 out of the runner closure. Overriding here instead of
+        # in a nixpkgs overlay avoids re-instantiating nixpkgs for every MicroVM.
+        cfg.vmHostPackages.stratovirt.override { gtk3 = null; }
+      else
+        cfg.vmHostPackages.stratovirt;
+      defaultText = lib.literalExpression ''
+        if config.microvm.guest.enable && config.microvm.optimize.enable then
+          config.microvm.vmHostPackages.stratovirt.override { gtk3 = null; }
+        else
+          config.microvm.vmHostPackages.stratovirt
+      '';
     };
 
     vfkit.extraArgs = mkOption {
