@@ -52,7 +52,7 @@ let
   vsockPath = if userVSockPath != null then userVSockPath else "notify.vsock";
   vsockOpts =
     if vsockCID == null then
-      lib.warn "cloud-hypervisor supports systemd-notify via vsock, but `microvm.vsock.cid` must be set to enable this." ""
+      lib.warnIf vsock.warnOnMissingCid "cloud-hypervisor supports systemd-notify via vsock, but `microvm.vsock.cid` must be set to enable this. Set `microvm.vsock.warnOnMissingCid = false` to silence this." ""
     else
       "cid=${toString vsockCID},socket=${vsockPath}";
 
